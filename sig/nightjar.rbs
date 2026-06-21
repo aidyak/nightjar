@@ -1,4 +1,51 @@
 module Nightjar
   VERSION: String
-  # See the writing guide of rbs: https://github.com/ruby/rbs#guides
+  class Error < StandardError
+  end
+
+  class Finished < Error
+  end
+
+  class Line
+    attr_reader speaker: String?
+    attr_reader text: String
+
+    def initialize: (text: String, ?speaker: String?) -> void
+  end
+
+  class ChoiceOption
+    attr_reader id: Symbol
+    attr_reader text: String
+    attr_reader goto: Symbol?
+
+    def initialize: (id: Symbol | String, text: String, ?goto: Symbol | String?) -> void
+  end
+
+  class Choice
+    attr_reader prompt: String
+    attr_reader options: Array[ChoiceOption]
+
+    def initialize: (prompt: String, options: Array[ChoiceOption | Hash[untyped, untyped]]) -> void
+    def option: (Symbol | String id) -> ChoiceOption
+  end
+
+  class Label
+    attr_reader name: Symbol
+
+    def initialize: (Symbol | String name) -> void
+  end
+
+  class Script
+    attr_reader steps: Array[Line | Choice | Label]
+
+    def initialize: (Array[Line | Choice | Label] steps) -> void
+    def position_for: (Symbol | String label_name) -> Integer
+  end
+
+  class Session
+    def initialize: (Script script) -> void
+    def current: () -> (Line | Choice | nil)
+    def finished?: () -> bool
+    def advance: (?choice: Symbol | String?) -> (ChoiceOption | nil)
+  end
 end
